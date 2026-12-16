@@ -4,7 +4,7 @@ import (
 	"math/big"
 	"testing"
 
-	bu "github.com/ojsung/basic_stats_calculator/internal/big_utils"
+	bu "github.com/ojsung/basic_stats_calculator/pkg/bigutils"
 )
 
 func Test_CumulativeBinomialProbability(t *testing.T) {
@@ -34,6 +34,30 @@ func Test_CumulativeBinomialProbability(t *testing.T) {
 			p:    half, n: 3, k: 3,
 			wantCumul: "1.0",
 			wantTerms: 4,
+		},
+		{
+			name: "p=0 puts all mass on 0",
+			p:    bu.StrToFloat("0"), n: 3, k: 2,
+			wantCumul: "1.0",
+			wantTerms: 3,
+		},
+		{
+			name: "p=1 below n is 0",
+			p:    bu.StrToFloat("1"), n: 3, k: 2,
+			wantCumul: "0.0",
+			wantTerms: 3,
+		},
+		{
+			name: "p=1 at n is 1",
+			p:    bu.StrToFloat("1"), n: 3, k: 3,
+			wantCumul: "1.0",
+			wantTerms: 4,
+		},
+		{
+			name: "n=0 k=0 is 1",
+			p:    half, n: 0, k: 0,
+			wantCumul: "1.0",
+			wantTerms: 1,
 		},
 		{
 			name: "n < k returns error",
@@ -68,7 +92,7 @@ func Test_CumulativeBinomialProbability(t *testing.T) {
 			if len(terms) != tt.wantTerms {
 				t.Errorf("expected %d terms, got %d", tt.wantTerms, len(terms))
 			}
-			if compare := bu.NewCompare(&cumulative, tt.wantCumul); !compare.Equal() {
+			if compare := newCompare(&cumulative, tt.wantCumul); !compare.Equal() {
 				t.Errorf("CumulativeBinomialProbability() = %v, want %v", compare.ActualAsString, compare.Expected)
 			}
 		})
@@ -80,10 +104,19 @@ func Test_CumulativeBinomialProbabilityTermValues(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if compare := bu.NewCompare(&terms[0], "0.125"); !compare.Equal() {
+	if compare := newCompare(&terms[0], "0.125"); !compare.Equal() {
 		t.Errorf("terms[0] = %v, want 0.125", compare.ActualAsString)
 	}
-	if compare := bu.NewCompare(&terms[1], "0.375"); !compare.Equal() {
+	if compare := newCompare(&terms[1], "0.375"); !compare.Equal() {
 		t.Errorf("terms[1] = %v, want 0.375", compare.ActualAsString)
+	}
+}
+
+func BenchmarkCumulativeBinomialProbability_n10000(b *testing.B) {
+	half := bu.StrToFloat("0.5")
+	for b.Loop() {
+		if _, _, err := CumulativeBinomialProbability(half, 10000, 10000); err != nil {
+			b.Fatal(err)
+		}
 	}
 }

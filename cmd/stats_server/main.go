@@ -10,7 +10,7 @@ import (
 	"os"
 	"strconv"
 
-	bu "github.com/ojsung/basic_stats_calculator/internal/big_utils"
+	bu "github.com/ojsung/basic_stats_calculator/pkg/bigutils"
 	"github.com/ojsung/basic_stats_calculator/pkg/calculator"
 )
 

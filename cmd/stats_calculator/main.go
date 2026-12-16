@@ -5,7 +5,7 @@ import (
 	"math/big"
 
 	"github.com/ojsung/basic_stats_calculator/pkg/calculator"
-	"github.com/ojsung/basic_stats_calculator/pkg/matrix"
+	"github.com/ojsung/matrix"
 )
 
 func main() {

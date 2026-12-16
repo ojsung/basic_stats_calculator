@@ -6,8 +6,8 @@ import (
 	"math/big"
 	"strings"
 
-	bu "github.com/ojsung/basic_stats_calculator/internal/big_utils"
 	pade "github.com/ojsung/basic_stats_calculator/internal/pade"
+	bu "github.com/ojsung/basic_stats_calculator/pkg/bigutils"
 )
 
 var zero *big.Int = big.NewInt(0)
@@ -20,10 +20,16 @@ var taylorCache map[string]string = make(map[string]string)
 const padeEdgeLow = "0.2"
 const padeEdgeHigh = "1.8"
 
+type binaryExp struct {
+	R *big.Float
+	A *big.Float
+	X *big.Int
+}
+
 func IntPow(base *big.Float, exponent *big.Int) (power *big.Float) {
-	composition := bu.BinaryExp{
+	composition := binaryExp{
 		R: bu.StrToFloat("1"),
-		A: bu.PrecFloat().Copy(base),
+		A: bu.PrecFloat().Set(base),
 		X: new(big.Int).Set(exponent),
 	}
 	i := new(big.Int).Set(composition.X)
@@ -39,15 +45,15 @@ func IntPow(base *big.Float, exponent *big.Int) (power *big.Float) {
 	return composition.R
 }
 
-func binaryPowEven(binaryPow bu.BinaryExp) (evenPow bu.BinaryExp) {
-	return bu.BinaryExp{
+func binaryPowEven(binaryPow binaryExp) (evenPow binaryExp) {
+	return binaryExp{
 		R: binaryPow.R,
 		A: binaryPow.A.Mul(binaryPow.A, binaryPow.A),
 		X: binaryPow.X.Div(binaryPow.X, two),
 	}
 }
 
-func binaryPowOdd(binaryPow bu.BinaryExp) (oddPow bu.BinaryExp) {
+func binaryPowOdd(binaryPow binaryExp) (oddPow binaryExp) {
 	binaryPow.R.Mul(binaryPow.A, binaryPow.R)
 	return binaryPowEven(binaryPow)
 }

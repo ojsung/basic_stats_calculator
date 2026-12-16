@@ -6,8 +6,8 @@ import (
 	"math/big"
 	"sync"
 
-	bu "github.com/ojsung/basic_stats_calculator/internal/big_utils"
-	mat "github.com/ojsung/basic_stats_calculator/pkg/matrix"
+	bu "github.com/ojsung/basic_stats_calculator/pkg/bigutils"
+	mat "github.com/ojsung/matrix"
 )
 
 // log₂(4/0.1²) = log₂(400). Each [n/n] order contributes this many bits of accuracy
