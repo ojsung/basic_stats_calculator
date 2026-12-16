@@ -58,28 +58,3 @@ func newCompare[T big.Float | big.Int](actual *T, expected string) *strBigCompar
 	}
 	return &container
 }
-
-type comparison[T any] struct {
-	Own   T
-	Other T
-}
-
-type binaryExpComparison struct {
-	R comparison[*big.Float]
-	A comparison[*big.Float]
-	X comparison[*big.Int]
-}
-
-func (a binaryExp) Equal(b binaryExp) (isEqual bool, failed binaryExpComparison) {
-	var binComparison binaryExpComparison
-	if a.A.Cmp(b.A) != 0 {
-		binComparison.A = comparison[*big.Float]{Own: a.A, Other: b.A}
-	}
-	if a.R.Cmp(b.R) != 0 {
-		binComparison.R = comparison[*big.Float]{Own: a.R, Other: b.R}
-	}
-	if a.X.Cmp(b.X) != 0 {
-		binComparison.X = comparison[*big.Int]{Own: a.X, Other: b.X}
-	}
-	return a.A.Cmp(b.A) == 0 && a.R.Cmp(b.R) == 0 && a.X.Cmp(b.X) == 0, binComparison
-}

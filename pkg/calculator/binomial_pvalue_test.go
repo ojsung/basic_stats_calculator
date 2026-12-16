@@ -87,7 +87,7 @@ func Test_BinomialPValue(t *testing.T) {
 
 func Test_BinomialPValue_tinyTails(t *testing.T) {
 	half := bu.StrToFloat("0.5")
-	want := IntPow(half, big.NewInt(300))
+	want := bu.PrecFloat().SetMantExp(big.NewFloat(1), -300)
 	tests := []struct {
 		name string
 		k    int64

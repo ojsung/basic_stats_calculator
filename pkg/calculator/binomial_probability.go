@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math/big"
 
+	"github.com/ojsung/basic_stats_calculator/pkg/bigmath"
 	bu "github.com/ojsung/basic_stats_calculator/pkg/bigutils"
 )
 
@@ -28,8 +29,14 @@ func calculateProbabilityOfKSuccesses(chanceOfSuccess *big.Float, trials int64, 
 		return nil, errors.New("probability of k successes chance of success (p) must be between 0 and 1")
 	}
 	oneMinusP := bu.PrecFloat().Sub(bu.StrToFloat("1"), chanceOfSuccess)
-	pPowK := IntPow(chanceOfSuccess, big.NewInt(successes))
-	qPowNMinusK := IntPow(oneMinusP, big.NewInt(trials-successes))
+	pPowK, err := bigmath.IntPow(bu.PrecFloat(), chanceOfSuccess, big.NewInt(successes))
+	if err != nil {
+		return nil, err
+	}
+	qPowNMinusK, err := bigmath.IntPow(bu.PrecFloat(), oneMinusP, big.NewInt(trials-successes))
+	if err != nil {
+		return nil, err
+	}
 	return bu.PrecFloat().Mul(pPowK, qPowNMinusK), nil
 }
 
