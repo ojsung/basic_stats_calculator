@@ -4,7 +4,7 @@ import (
 	"math/big"
 	"testing"
 
-	bu "github.com/ojsung/basic_stats_calculator/internal/big_utils"
+	bu "github.com/ojsung/basic_stats_calculator/pkg/bigutils"
 )
 
 func Test_CalculateBinomialProbability(t *testing.T) {
@@ -110,7 +110,7 @@ func Test_CalculateBinomialProbability(t *testing.T) {
 			if tt.wantErr {
 				return
 			}
-			if compare := bu.NewCompare(&got, tt.want); !compare.Equal() {
+			if compare := newCompare(&got, tt.want); !compare.Equal() {
 				t.Errorf("CalculateBinomialProbability() = %v, want %v", compare.ActualAsString, compare.Expected)
 			}
 		})
@@ -139,7 +139,7 @@ func Test_BinomialProbabilitySumsToOne(t *testing.T) {
 				}
 				sum.Add(sum, &prob)
 			}
-			if compare := bu.NewCompare(sum, "1.000000000"); !compare.Equal() {
+			if compare := newCompare(sum, "1.000000000"); !compare.Equal() {
 				t.Errorf("probabilities do not sum to 1: got %v", compare.ActualAsString)
 			}
 		})
@@ -236,7 +236,7 @@ func Test_calculateProbabilityOfKSuccesses(t *testing.T) {
 				t.Errorf("calculateProbabilityOfKSuccesses() returned nil, want %v", tt.want)
 				return
 			}
-			if compare := bu.NewCompare(got, tt.want); !compare.Equal() {
+			if compare := newCompare(got, tt.want); !compare.Equal() {
 				t.Errorf("calculateProbabilityOfKSuccesses() = %v, want %v", compare.ActualAsString, compare.Expected)
 			}
 		})

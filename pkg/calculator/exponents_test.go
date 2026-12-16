@@ -5,7 +5,7 @@ import (
 	"math/big"
 	"testing"
 
-	bu "github.com/ojsung/basic_stats_calculator/internal/big_utils"
+	bu "github.com/ojsung/basic_stats_calculator/pkg/bigutils"
 )
 
 const Ln2String = "0.6931471805599453"
@@ -41,27 +41,36 @@ func Test_IntPow(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := IntPow(tt.args.base, tt.args.exponent)
-			if compare := bu.NewCompare(got, tt.want); !compare.Equal() {
+			if compare := newCompare(got, tt.want); !compare.Equal() {
 				t.Errorf("comparison failed. expected %v but got %v", compare.Expected, compare.ActualAsString)
 			}
 		})
 	}
+	t.Run("It should keep 256-bit precision for a 53-bit base", func(t *testing.T) {
+		want := bu.PrecFloat().SetInt64(1)
+		base := bu.PrecFloat().SetFloat64(0.999)
+		for range 1000 {
+			want.Mul(want, base)
+		}
+		got := IntPow(big.NewFloat(0.999), big.NewInt(1000))
+		assertRelClose(t, got, want, 200)
+	})
 }
 
 func Test_binaryPowEven(t *testing.T) {
 	tests := []struct {
 		name        string
-		binaryPow   bu.BinaryExp
-		wantEvenPow bu.BinaryExp
+		binaryPow   binaryExp
+		wantEvenPow binaryExp
 	}{
 		{
 			"It should return the binary exponent form of 6^4 as 36^2 when r=1",
-			bu.BinaryExp{
+			binaryExp{
 				R: bu.PrecFloat().SetInt64(1),
 				A: bu.PrecFloat().SetInt64(6),
 				X: big.NewInt(4),
 			},
-			bu.BinaryExp{
+			binaryExp{
 				R: bu.PrecFloat().SetInt64(1).SetMode(big.ToZero).SetPrec(128),
 				A: bu.PrecFloat().SetInt64(36).SetMode(big.ToZero).SetPrec(128),
 				X: big.NewInt(2),
@@ -82,17 +91,17 @@ func Test_binaryPowEven(t *testing.T) {
 func Test_binaryPowOdd(t *testing.T) {
 	tests := []struct {
 		name       string
-		binaryPow  bu.BinaryExp
-		wantOddPow bu.BinaryExp
+		binaryPow  binaryExp
+		wantOddPow binaryExp
 	}{
 		{
 			"It should return r = 27, a = 81, x = 3 for 3 * 9^7",
-			bu.BinaryExp{
+			binaryExp{
 				R: bu.PrecFloat().SetInt64(3),
 				A: bu.PrecFloat().SetInt64(9),
 				X: big.NewInt(7),
 			},
-			bu.BinaryExp{
+			binaryExp{
 				R: bu.PrecFloat().SetInt64(27).SetMode(big.ToZero).SetPrec(128),
 				A: bu.PrecFloat().SetInt64(81).SetMode(big.ToZero).SetPrec(128),
 				X: big.NewInt(3),
@@ -221,7 +230,7 @@ func Test_Ln(t *testing.T) {
 				t.Errorf("Ln() error = %v", err)
 			} else if tt.wantErr && err != nil {
 				return
-			} else if compare := bu.NewCompare(got, tt.want); !compare.Equal() {
+			} else if compare := newCompare(got, tt.want); !compare.Equal() {
 				t.Errorf("ln() = %v, want %v", compare.ActualAsString, compare.Expected)
 			}
 		})
@@ -273,7 +282,7 @@ func Test_taylorApproximationLn(t *testing.T) {
 			if tt.want == "" && got == nil {
 				return
 			}
-			if compare := bu.NewCompare(got, tt.want); !compare.Equal() {
+			if compare := newCompare(got, tt.want); !compare.Equal() {
 				t.Errorf("taylorApproximationLn() = %v, want %v", compare.ActualAsString, compare.Expected)
 			}
 		})
@@ -423,7 +432,7 @@ func Test_FloatPow(t *testing.T) {
 			if err != nil && tt.wantErr {
 				return
 			}
-			if compare := bu.NewCompare(got, tt.want); !compare.Equal() {
+			if compare := newCompare(got, tt.want); !compare.Equal() {
 				t.Errorf("FloatPow() = %v, want %v", compare.Actual, compare.Expected)
 			}
 		})

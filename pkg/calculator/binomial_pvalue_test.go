@@ -4,7 +4,7 @@ import (
 	"math/big"
 	"testing"
 
-	bu "github.com/ojsung/basic_stats_calculator/internal/big_utils"
+	bu "github.com/ojsung/basic_stats_calculator/pkg/bigutils"
 )
 
 func Test_BinomialPValue(t *testing.T) {
@@ -49,6 +49,21 @@ func Test_BinomialPValue(t *testing.T) {
 			wantErr: true,
 		},
 		{
+			name: "p=0 right tail k=1 is 0",
+			p:    bu.StrToFloat("0"), n: 3, k: 1, tail: "right",
+			want: "0.0",
+		},
+		{
+			name: "p=1 right tail k=2 is 1",
+			p:    bu.StrToFloat("1"), n: 3, k: 2, tail: "right",
+			want: "1.0",
+		},
+		{
+			name: "p=1 left tail k=2 is 0",
+			p:    bu.StrToFloat("1"), n: 3, k: 2, tail: "left",
+			want: "0.0",
+		},
+		{
 			name: "p > 1 returns error",
 			p:    bu.StrToFloat("1.1"), n: 3, k: 1, tail: "left",
 			wantErr: true,
@@ -63,9 +78,36 @@ func Test_BinomialPValue(t *testing.T) {
 			if tt.wantErr {
 				return
 			}
-			if compare := bu.NewCompare(&pval, tt.want); !compare.Equal() {
+			if compare := newCompare(&pval, tt.want); !compare.Equal() {
 				t.Errorf("BinomialPValue() = %v, want %v", compare.ActualAsString, compare.Expected)
 			}
+		})
+	}
+}
+
+func Test_BinomialPValue_tinyTails(t *testing.T) {
+	half := bu.StrToFloat("0.5")
+	want := IntPow(half, big.NewInt(300))
+	tests := []struct {
+		name string
+		k    int64
+		tail string
+		want *big.Float
+	}{
+		{"It should give 0.5^300 for the right tail at k=n", 300, "right", want},
+		{"It should give 2*0.5^300 for the two tail at k=n", 300, "two", bu.PrecFloat().Mul(bu.StrToFloat("2"), want)},
+		{"It should give 0.5^300 for the left tail at k=0", 0, "left", want},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := BinomialPValue(half, 300, tt.k, tt.tail)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if got.Sign() <= 0 {
+				t.Fatalf("expected a positive p-value, got %v", got.Text('g', 20))
+			}
+			assertRelClose(t, &got, tt.want, 200)
 		})
 	}
 }

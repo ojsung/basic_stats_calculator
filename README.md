@@ -33,8 +33,11 @@ Trying to keep the structure as clean as possible. Trying to keep it as TDD and 
 
 ### V3 Break out packages
 
-- [ ] Break out big_utils to own package
-- [ ] Break out matrix + operand into own package
+- [x] Break out big_utils to own package (`pkg/bigutils`)
+- [x] Break out matrix + operand into own package ([github.com/ojsung/matrix](https://github.com/ojsung/matrix))
+- [x] Cumulative distribution computes each term from the previous one (n = 10,000: ~18s → ~7ms)
+- [x] Right-tail p-values are summed directly, so tiny tails are accurate instead of negative
+- [x] `IntPow` keeps 256-bit precision regardless of the input's precision
 
 ### V4
 

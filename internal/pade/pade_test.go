@@ -4,7 +4,7 @@ import (
 	"math/big"
 	"testing"
 
-	bu "github.com/ojsung/basic_stats_calculator/internal/big_utils"
+	bu "github.com/ojsung/basic_stats_calculator/pkg/bigutils"
 )
 
 func Test_solveCoefficients(t *testing.T) {

@@ -1,4 +1,4 @@
-package big_utils
+package bigutils
 
 import (
 	"math/big"

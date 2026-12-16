@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math/big"
 
-	bu "github.com/ojsung/basic_stats_calculator/internal/big_utils"
+	bu "github.com/ojsung/basic_stats_calculator/pkg/bigutils"
 )
 
 func BinomialPValue(p *big.Float, n, k int64, tail string) (pValue big.Float, err error) {
@@ -22,11 +22,12 @@ func BinomialPValue(p *big.Float, n, k int64, tail string) (pValue big.Float, er
 	if k == 0 {
 		right = *bu.StrToFloat("1")
 	} else {
-		rightCum, _, err := CumulativeBinomialProbability(p, n, k-1)
+		// Summed directly: 1 − CDF(k−1) cancels catastrophically when the right tail is tiny.
+		rightTerms, err := binomialTerms(p, n, k, n)
 		if err != nil {
 			return big.Float{}, err
 		}
-		right = *bu.PrecFloat().Sub(bu.StrToFloat("1"), &rightCum)
+		right = *sumTerms(rightTerms)
 	}
 	if tail == "right" {
 		return right, nil
