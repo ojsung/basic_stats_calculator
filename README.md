@@ -39,6 +39,15 @@ Trying to keep the structure as clean as possible. Trying to keep it as TDD and 
 - [x] Right-tail p-values are summed directly, so tiny tails are accurate instead of negative
 - [x] `IntPow` keeps 256-bit precision regardless of the input's precision
 
+### V3.2 Correct arbitrary-precision math (`pkg/bigmath`)
+
+- [x] `Exp`, `Ln`, `FloatPow`, `IntPow` and `Euler` are within 1 ulp at caller-chosen precision (`math/big` style)
+- [x] No caches: results no longer depend on earlier calls, and the functions are safe for concurrent use
+- [x] Domain errors (e.g. `Ln(0)`, `FloatPow(0, -1)`) return an error instead of panicking or returning a wrong value
+- [x] Removed the Padé approximant and the dependency on `github.com/ojsung/matrix`
+
+> **Note:** don't pass infinite exponents to `FloatPow`. It returns an error for an infinite `y`, even in cases like `2^+Inf` where the limit is well defined.
+
 ### V4
 
 - [ ] Add linear and exponential (power) regression calculator
