@@ -234,7 +234,6 @@ func taylorApproximationLn(argument *big.Float, maxIterations ...int64) (logarit
 		}
 		// After the first twenty iterations, start checking if we've hit the limit of our precision. Break if we did
 		if i > checkStart && original.Cmp(logarithm) == 0 {
-			fmt.Sprintln("Stopping at", logarithm)
 			break
 		}
 	}
