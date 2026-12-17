@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestFormHandler_GET_renders_form(t *testing.T) {
@@ -224,5 +225,50 @@ func TestPValueCalculateHandler_calc_error_shows_error(t *testing.T) {
 	}
 	if strings.Contains(body, "result-value") {
 		t.Errorf("expected no result on error, got:\n%s", body)
+	}
+}
+
+func postCDF(t *testing.T, n, k string) string {
+	t.Helper()
+	form := url.Values{"p": {"0.5"}, "n": {n}, "k": {k}}
+	req := httptest.NewRequest(http.MethodPost, "/cdf/calculate", strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	w := httptest.NewRecorder()
+	cdfCalculateHandler(w, req)
+	return w.Body.String()
+}
+
+func TestCDFCalculateHandler_shows_table_up_to_10000_rows(t *testing.T) {
+	body := postCDF(t, "20000", "9999")
+	if !strings.Contains(body, "distribution-table") {
+		t.Error("expected the per-term table for 10,000 rows")
+	}
+}
+
+func TestCDFCalculateHandler_omits_table_over_10000_rows(t *testing.T) {
+	body := postCDF(t, "20000", "10000")
+	if strings.Contains(body, "distribution-table") {
+		t.Error("expected no per-term table for 10,001 rows")
+	}
+	if !strings.Contains(body, "10,000 rows") {
+		t.Errorf("expected a note about the omitted table, got:\n%s", body)
+	}
+	if !strings.Contains(body, "result-value") {
+		t.Error("expected the cumulative result to still be shown")
+	}
+}
+
+func TestCalculateHandler_huge_n_is_fast(t *testing.T) {
+	form := url.Values{"p": {"0.5"}, "n": {"1000000000000"}, "k": {"477600000000"}}
+	req := httptest.NewRequest(http.MethodPost, "/calculate", strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	w := httptest.NewRecorder()
+	start := time.Now()
+	calculateHandler(w, req)
+	if elapsed := time.Since(start); elapsed > 2*time.Second {
+		t.Errorf("took %v", elapsed)
+	}
+	if !strings.Contains(w.Body.String(), "0.0000000000") {
+		t.Errorf("expected a result that rounds to zero, got:\n%s", w.Body.String())
 	}
 }

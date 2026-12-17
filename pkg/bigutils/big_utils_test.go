@@ -3,6 +3,7 @@ package bigutils
 import (
 	"math/big"
 	"testing"
+	"time"
 )
 
 func Test_RoundDown(t *testing.T) {
@@ -97,4 +98,34 @@ func Test_RoundUp(t *testing.T) {
 			}
 		})
 	}
+}
+
+func Test_ToStr_tinyFloats(t *testing.T) {
+	for _, tt := range []struct {
+		value  string
+		places int
+	}{
+		{"4e-7", 6}, {"4.9999e-7", 6}, {"5.0001e-7", 6}, {"-3e-12", 6}, {"1e-30", 10}, {"9.1e-13", 10}, {"0", 6},
+	} {
+		t.Run("It should match Text for "+tt.value, func(t *testing.T) {
+			value, _ := new(big.Float).SetPrec(256).SetString(tt.value)
+			if got, want := ToStr(value, tt.places), value.Text('f', tt.places); got != want {
+				t.Errorf("ToStr(%s, %d) = %s; want %s", tt.value, tt.places, got, want)
+			}
+		})
+	}
+
+	t.Run("It should format a value too small to show without expanding it", func(t *testing.T) {
+		value := new(big.Float).SetPrec(256).SetMantExp(big.NewFloat(1), -(1 << 30))
+		done := make(chan string)
+		go func() { done <- ToStr(value, 10) }()
+		select {
+		case got := <-done:
+			if got != "0.0000000000" {
+				t.Errorf("got %s, want 0.0000000000", got)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("did not finish within 1s")
+		}
+	})
 }

@@ -48,10 +48,17 @@ Trying to keep the structure as clean as possible. Trying to keep it as TDD and 
 
 > **Note:** don't pass infinite exponents to `FloatPow`. It returns an error for an infinite `y`, even in cases like `2^+Inf` where the limit is well defined.
 
+### V3.3 Binomial probability at any size
+
+- [x] P(X = k) is computed in log space with Stirling's series (`bigmath.LnFactorial`), so it takes the same time for any n (n = 5,000,000: ~1 min → instant)
+- [x] Cumulative and p-value calculations are limited to 1,000,000 terms (about half a second)
+- [x] Summing far-tail terms is linear again (1,000,000 terms: ~34 s → ~0.5 s)
+- [x] The web CDF page shows its per-term table for up to 10,000 rows
+
 ### V4
 
 - [ ] Add linear and exponential (power) regression calculator
 
 ## Current Tasks
 
-None. V2 is complete. I will pick this back up for V3 and V4 if I ever feel like it.
+None. V3 is complete. I will pick this back up for V4 if I ever feel like it.

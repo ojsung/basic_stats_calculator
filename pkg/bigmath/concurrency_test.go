@@ -7,21 +7,22 @@ import (
 )
 
 func Test_Concurrent(t *testing.T) {
-	run := func(i int) [4]*big.Float {
+	run := func(i int) [5]*big.Float {
 		prec := uint(64 + 32*i)
 		x := big.NewFloat(0.1 + float64(i))
 		lnX, _ := Ln(withPrec(prec), x)
 		pow, _ := FloatPow(withPrec(prec), x, big.NewFloat(1.25))
-		return [4]*big.Float{Exp(withPrec(prec), x), lnX, pow, Euler(withPrec(prec))}
+		lnFact, _ := LnFactorial(withPrec(prec), int64(1000*i))
+		return [5]*big.Float{Exp(withPrec(prec), x), lnX, pow, Euler(withPrec(prec)), lnFact}
 	}
 
 	const goroutines = 32
-	var want [goroutines][4]*big.Float
+	var want [goroutines][5]*big.Float
 	for i := range goroutines {
 		want[i] = run(i)
 	}
 
-	var got [goroutines][4]*big.Float
+	var got [goroutines][5]*big.Float
 	var wg sync.WaitGroup
 	for i := range goroutines {
 		wg.Add(1)
