@@ -100,3 +100,15 @@ func Test_CalculateBinomialProbability_hugeN(t *testing.T) {
 		})
 	}
 }
+
+func Test_CalculateBinomialProbability_tinyPIsFast(t *testing.T) {
+	p, _ := new(big.Float).SetString("1e-600000000")
+	finishesWithin(t, 2*time.Second, func() {
+		got, err := CalculateBinomialProbability(p, 10, 0)
+		if err != nil {
+			t.Errorf("unexpected error: %v", err)
+			return
+		}
+		assertRelClose(t, &got, bu.StrToFloat("1"), 250)
+	})
+}

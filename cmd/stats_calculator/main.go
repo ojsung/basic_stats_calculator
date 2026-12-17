@@ -1,25 +1,34 @@
 package main
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"math/big"
+	"os"
 
 	"github.com/ojsung/basic_stats_calculator/pkg/calculator"
 )
 
 func main() {
-	chanceOfSuccess, isRead := new(big.Float).SetString("0.20")
-	if !isRead {
-		fmt.Println("Failed to convert", chanceOfSuccess, "to string")
-		return
+	if err := run(os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
-	formattedChance := new(big.Float)
-	formattedChance.Mul(chanceOfSuccess, big.NewFloat(100.0))
+}
+
+func run(out io.Writer) error {
+	chanceOfSuccess, ok := new(big.Float).SetString("0.20")
+	if !ok {
+		return errors.New("could not parse the chance of success")
+	}
+	formattedChance := new(big.Float).Mul(chanceOfSuccess, big.NewFloat(100.0))
 	var trials int64 = 20
 	var successes int64 = 5
-	probability, probabilityErr := calculator.CalculateBinomialProbability(chanceOfSuccess, trials, successes)
-	if probabilityErr != nil {
-		panic(probabilityErr)
+	probability, err := calculator.CalculateBinomialProbability(chanceOfSuccess, trials, successes)
+	if err != nil {
+		return err
 	}
-	fmt.Println("With a chance of", formattedChance, "the chance of", successes, "successes in", trials, "trials is", &probability)
+	_, err = fmt.Fprintln(out, "With a chance of", formattedChance, "the chance of", successes, "successes in", trials, "trials is", &probability)
+	return err
 }

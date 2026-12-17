@@ -111,3 +111,39 @@ func Test_BinomialPValue_tinyTails(t *testing.T) {
 		})
 	}
 }
+
+func Test_BinomialPValue_rightTailOnlySumsTheRightTail(t *testing.T) {
+	// The left tail here would be 1,000,001 terms, over the limit; the right tail alone is 500,001.
+	got, err := BinomialPValue(bu.StrToFloat("0.5"), 1_500_000, 1_000_000, "right")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got.Sign() <= 0 {
+		t.Errorf("expected a positive p-value, got %v", got.Text('g', 10))
+	}
+}
+
+func Test_nilAndInvalidP(t *testing.T) {
+	t.Run("CalculateBinomialProbability rejects a nil p", func(t *testing.T) {
+		if _, err := CalculateBinomialProbability(nil, 3, 1); err == nil {
+			t.Error("expected an error")
+		}
+	})
+	t.Run("CumulativeBinomialProbability rejects a nil p", func(t *testing.T) {
+		if _, _, err := CumulativeBinomialProbability(nil, 3, 1); err == nil {
+			t.Error("expected an error")
+		}
+	})
+	for _, tail := range []string{"left", "right", "two"} {
+		t.Run("BinomialPValue rejects a nil p for the "+tail+" tail", func(t *testing.T) {
+			if _, err := BinomialPValue(nil, 3, 0, tail); err == nil {
+				t.Error("expected an error")
+			}
+		})
+		t.Run("BinomialPValue rejects p > 1 at k = 0 for the "+tail+" tail", func(t *testing.T) {
+			if _, err := BinomialPValue(bu.StrToFloat("1.1"), 3, 0, tail); err == nil {
+				t.Error("expected an error")
+			}
+		})
+	}
+}

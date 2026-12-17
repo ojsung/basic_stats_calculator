@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"time"
 
 	bu "github.com/ojsung/basic_stats_calculator/pkg/bigutils"
 	"github.com/ojsung/basic_stats_calculator/pkg/calculator"
@@ -216,24 +217,55 @@ func pvalueCalculateHandler(w http.ResponseWriter, r *http.Request) {
 	pvalueTmpl.Execute(w, d) //nolint:errcheck
 }
 
+// Every calculation is capped well under a second, so this only trips if something is badly wrong; it keeps a visitor's
+// wait inside 10 s either way.
+const calculationTimeout = 10 * time.Second
+
+// The forms only send p, n, k and a tail, so 4 KB is generous.
+const maxBodyBytes = 4 << 10
+
+func newHandler() http.Handler {
+	staticSub, err := fs.Sub(staticFS, "static")
+	if err != nil {
+		panic(err)
+	}
+	mux := http.NewServeMux()
+	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticSub))))
+	mux.HandleFunc("/{$}", formHandler)
+	mux.HandleFunc("/calculate", calculateHandler)
+	mux.HandleFunc("/cdf", cdfFormHandler)
+	mux.HandleFunc("/cdf/calculate", cdfCalculateHandler)
+	mux.HandleFunc("/pvalue", pvalueFormHandler)
+	mux.HandleFunc("/pvalue/calculate", pvalueCalculateHandler)
+	return withLimits(mux, calculationTimeout)
+}
+
+func withLimits(next http.Handler, timeout time.Duration) http.Handler {
+	limited := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
+		next.ServeHTTP(w, r)
+	})
+	return http.TimeoutHandler(limited, timeout, "The calculation took too long.")
+}
+
+func newServer(addr string) *http.Server {
+	return &http.Server{
+		Addr:              addr,
+		Handler:           newHandler(),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      calculationTimeout + 5*time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+}
+
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
-	staticSub, err := fs.Sub(staticFS, "static")
-	if err != nil {
-		panic(err)
-	}
-	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticSub))))
-	http.HandleFunc("/", formHandler)
-	http.HandleFunc("/calculate", calculateHandler)
-	http.HandleFunc("/cdf", cdfFormHandler)
-	http.HandleFunc("/cdf/calculate", cdfCalculateHandler)
-	http.HandleFunc("/pvalue", pvalueFormHandler)
-	http.HandleFunc("/pvalue/calculate", pvalueCalculateHandler)
 	fmt.Printf("Listening on :%s\n", port)
-	if err := http.ListenAndServe(":"+port, nil); err != nil {
+	if err := newServer(":" + port).ListenAndServe(); err != nil {
 		fmt.Fprintf(os.Stderr, "server error: %v\n", err)
 		os.Exit(1)
 	}
