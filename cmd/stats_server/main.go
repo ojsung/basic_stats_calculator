@@ -40,12 +40,16 @@ type termRow struct {
 	Cumulative  string
 }
 
+// A 10,000-row table is about 1 MB of HTML; a million rows would be 80 MB, more than a browser handles comfortably.
+const maxTableRows = 10_000
+
 type cdfData struct {
 	P, N, K       string
 	Error         string
 	Cumulative    string
 	CumulativePct string
 	Terms         []termRow
+	TableOmitted  bool
 	ActiveTab     string
 }
 
@@ -143,6 +147,11 @@ func cdfCalculateHandler(w http.ResponseWriter, r *http.Request) {
 	pctFloat := new(big.Float).Mul(&cumulative, big.NewFloat(100))
 	d.Cumulative = bu.ToStr(&cumulative, 10)
 	d.CumulativePct = bu.ToStr(pctFloat, 4)
+	if len(terms) > maxTableRows {
+		d.TableOmitted = true
+		cdfTmpl.Execute(w, d) //nolint:errcheck
+		return
+	}
 	runningSum := bu.PrecFloat().SetInt64(0)
 	d.Terms = make([]termRow, len(terms))
 	for i, term := range terms {

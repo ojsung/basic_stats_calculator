@@ -17,6 +17,9 @@
     <div class="result-label">P(X ≤ {{.K}}) with p = {{.P}}, n = {{.N}}</div>
     <div class="result-value">{{.Cumulative}}</div>
     <div class="result-pct">{{.CumulativePct}}%</div>
+    {{if .TableOmitted}}
+    <p class="result-label">The per-term table is only shown for up to 10,000 rows.</p>
+    {{else}}
     <table class="distribution-table">
       <thead>
         <tr><th>k</th><th>P(X=k)</th><th>Cumulative</th></tr>
@@ -31,6 +34,7 @@
         {{end}}
       </tbody>
     </table>
+    {{end}}
   </div>
   {{end}}
 {{end}}
