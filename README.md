@@ -17,6 +17,11 @@ Trying to keep the structure as clean as possible. Trying to keep it as TDD and 
 - Opens on `http://localhost:8080` by default
 - Set the `PORT` environment variable to use a different port
 
+### Running with Docker
+
+- Run `docker compose up --build`
+- Opens on `http://localhost:8080`
+
 | Route | What it does |
 |---|---|
 | `/` | Binomial probability — P(X = k) |
@@ -54,6 +59,15 @@ Trying to keep the structure as clean as possible. Trying to keep it as TDD and 
 - [x] Cumulative and p-value calculations are limited to 1,000,000 terms (about half a second)
 - [x] Summing far-tail terms is linear again (1,000,000 terms: ~34 s → ~0.5 s)
 - [x] The web CDF page shows its per-term table for up to 10,000 rows
+
+### V3.4 Hardening
+
+- [x] Right-tail p-values sum only the right tail
+- [x] A missing (nil) p returns an error instead of panicking
+- [x] The web server caps request bodies at 4 KB, times out calculations after 10 s, and sets read, write and idle timeouts
+- [x] Unknown URLs return 404 instead of the home page
+- [x] Docker image and compose file
+- [x] The command-line entrypoint's test checks its output
 
 ### V4
 
